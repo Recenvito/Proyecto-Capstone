@@ -1,6 +1,7 @@
 # Decisiones tecnicas — Proyecto NEA Enlaces
 
-Sistema de agenda y ficha clinica para consulta de neurologia infantil.
+Sistema de agenda y ficha clinica para consulta de neurologia infantil. El proyecto esta
+ambientado para **Windows** y tambien se puede utilizar en el ecosistema **macOS (Apple)**.
 
 ---
 
@@ -20,12 +21,9 @@ Sistema de agenda y ficha clinica para consulta de neurologia infantil.
 ## Historial — Por que se descarto Oracle SQL
 
 El stack inicial contemplaba **Oracle SQL**. Se descarto el 2026-09-22 por un motivo
-practico: **Oracle Database no se puede instalar en macOS** (Oracle no publica una
-version para Mac desde 2010, ni para Intel ni para Apple Silicon).
-
-Eso generaba una asimetria en el equipo: los integrantes con Windows podian instalar
-Oracle XE de forma nativa, pero el integrante con macOS quedaba obligado a levantarlo
-en un contenedor Docker o en la nube, es decir, trabajando distinto del resto.
+practico: el proyecto debe funcionar en Windows y tambien en macOS, y **Oracle Database
+no se puede instalar en macOS**. Usarlo ahi obligaria a levantarlo en un contenedor
+Docker o en la nube, con una instalacion distinta segun el equipo.
 
 Se evaluaron tres salidas (Oracle local por integrante, Oracle Cloud compartido, o un
 servidor de la universidad) y finalmente el equipo opto por **cambiar de motor**. La
@@ -39,8 +37,8 @@ de `requirements.txt` y la configuracion correspondiente salio de `settings.py`.
 **Python 3.13 + Django 5.2 LTS** (en vez de Python 3.9 + Django 4.2).
 
 **Motivo tecnico:** Django 4.2 solo se conecta a Oracle mediante el driver `cx_Oracle`, que
-exige compilar el *Oracle Instant Client* nativo — algo especialmente problematico en
-Apple Silicon. El driver moderno `python-oracledb` funciona en **modo Thin** (Python puro,
+exige compilar el *Oracle Instant Client* nativo, algo problematico de mantener en
+distintos sistemas operativos. El driver moderno `python-oracledb` funciona en **modo Thin** (Python puro,
 sin librerias nativas, compatible con ARM), pero **solo esta soportado desde Django 5.0**.
 
 **Motivo de mantenimiento:** Django 4.2 LTS termino su soporte en abril de 2026. Django 5.2
@@ -87,10 +85,9 @@ Se trata de datos de salud de menores de edad.
 
 ### Motivo
 
-Oracle Database no se puede instalar en macOS (Oracle no publica version para Mac desde
-2010), lo que dejaba a un integrante del equipo obligado a trabajar con Docker o con una
-base en la nube, distinto del resto. **MySQL corre nativo tanto en macOS (Apple Silicon)
-como en Windows**, asi que todo el equipo trabaja igual.
+Oracle Database no se puede instalar en macOS, por lo que no servia para un proyecto que
+debe funcionar en Windows y tambien en el ecosistema Apple. **MySQL corre nativo tanto en
+Windows como en macOS**, con la misma version y la misma configuracion en ambos.
 
 Se evaluo tambien PostgreSQL, tecnicamente equivalente para este proyecto. Se elegio
 MySQL porque el equipo ya lo maneja de otros ramos, lo que reduce la curva de aprendizaje
@@ -114,14 +111,14 @@ para un proyecto que se desarrolla durante meses y se defiende al final.
 - La aplicacion se conecta con un usuario dedicado (`neuroficha`) que solo tiene
   permisos sobre su propia base, no con el usuario administrador.
 
-### Instalacion en macOS
+### Instalacion
 
-MySQL no ofrece un instalador para Mac que no exija permisos de administrador, por lo que
-se uso el paquete portable (`.tar.gz`) descomprimido en `~/.local/mysql`. Funciona igual
-y no requiere contrasenia de administrador. Hay scripts en `scripts/` para encenderlo,
-apagarlo y abrir la consola.
+En Windows se usa el instalador oficial de MySQL 8.4 LTS (o XAMPP, que trae MySQL), que
+lo deja como servicio del sistema.
 
-En Windows se usa el instalador oficial de MySQL 8.4 LTS (o XAMPP, que trae MySQL).
+En macOS, como MySQL no ofrece un instalador que no exija permisos de administrador, se
+puede usar el paquete portable (`.tar.gz`) descomprimido en `~/.local/mysql`. Funciona
+igual, y hay scripts en `scripts/` para encenderlo, apagarlo y abrir la consola.
 
 ### Lo que NO cambio
 
@@ -175,11 +172,11 @@ Estado al 2026-10-08.
 
 ### Entorno de desarrollo
 
-El equipo trabaja en dos sistemas operativos distintos. Todas las tecnologias de la
-lista funcionan de forma nativa en ambos, por lo que el proyecto se ejecuta igual en
-cualquiera de las maquinas del equipo.
+El proyecto esta ambientado para Windows y tambien se puede utilizar en macOS. Todas las
+tecnologias de la lista funcionan de forma nativa en ambos sistemas, por lo que el
+proyecto se ejecuta igual en cualquiera de ellos.
 
-| Integrante | Sistema operativo |
+| Sistema operativo | Estado |
 |---|---|
-| Rodrigo Maira | macOS 26.6 sobre Apple Silicon (M4 Pro) |
-| Resto del equipo | Windows |
+| Windows 10 / 11 | Ambiente principal del proyecto |
+| macOS (Apple Silicon o Intel) | Compatible |

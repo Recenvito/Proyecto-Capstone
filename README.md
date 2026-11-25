@@ -4,6 +4,10 @@ Proyecto de tesis. Sistema web para digitalizar la consulta de una neurologa inf
 toma de horas, ficha clinica del paciente, antecedentes del desarrollo y registro de
 atenciones.
 
+El proyecto esta ambientado para **Windows** y tambien se puede utilizar en el
+ecosistema **macOS (Apple)**. Las instrucciones de cada paso indican primero Windows y
+luego macOS.
+
 ## Stack
 
 | Area | Herramienta |
@@ -24,27 +28,27 @@ atenciones.
 
 ### 1. Instalar Python 3.13
 
+**Windows** — descargar el instalador desde https://www.python.org/downloads/
+(marcar la casilla *"Add Python to PATH"* durante la instalacion).
+
 **macOS** (Apple Silicon o Intel):
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv python install 3.13
 ```
 
-**Windows** — descargar el instalador desde https://www.python.org/downloads/
-(marcar la casilla *"Add Python to PATH"* durante la instalacion).
-
 ### 2. Crear el entorno virtual e instalar dependencias
-
-**macOS / Linux:**
-```bash
-python3.13 -m venv venv
-./venv/bin/pip install -r requirements.txt
-```
 
 **Windows:**
 ```
 py -3.13 -m venv venv
 venv\Scripts\pip install -r requirements.txt
+```
+
+**macOS / Linux:**
+```bash
+python3.13 -m venv venv
+./venv/bin/pip install -r requirements.txt
 ```
 
 ### 3. Configurar las variables de entorno
@@ -56,6 +60,10 @@ cp .env.ejemplo .env
 Editar `.env` con las credenciales reales. **El archivo `.env` nunca se sube a GitHub.**
 
 ### 4. Instalar y encender MySQL
+
+**Windows** — descargar el *MySQL Installer* desde
+https://dev.mysql.com/downloads/installer/ y elegir la version **8.4 LTS**.
+Tambien sirve XAMPP si ya lo tienen instalado.
 
 **macOS (Apple Silicon)** — MySQL no tiene instalador oficial que no pida permisos de
 administrador, asi que se usa el paquete portable en la carpeta personal:
@@ -69,10 +77,6 @@ mv /tmp/mysql-8.4.11-macos15-arm64 ~/.local/mysql
 
 Luego crear `~/.local/mysql/my.cnf`, inicializar con
 `mysqld --initialize-insecure` y encenderlo con `./scripts/mysql-iniciar.sh`.
-
-**Windows** — descargar el *MySQL Installer* desde
-https://dev.mysql.com/downloads/installer/ y elegir la version **8.4 LTS**.
-Tambien sirve XAMPP si ya lo tienen instalado.
 
 ### 5. Crear la base de datos del proyecto
 
@@ -155,7 +159,7 @@ docs/            Documentacion y decisiones tecnicas
 (no permitir horas superpuestas ni citas dentro de un bloqueo) y el calculo de edad
 de los pacientes.
 
-## Comandos utiles de MySQL (solo macOS)
+## Comandos utiles de MySQL en macOS
 
 ```bash
 ./scripts/mysql-iniciar.sh    # encender MySQL
@@ -163,12 +167,15 @@ de los pacientes.
 ./scripts/mysql-consola.sh    # abrir la consola SQL sobre la base del proyecto
 ```
 
-En el Mac de Rodrigo MySQL **arranca solo** al iniciar sesion, mediante un agente de
-macOS (`~/Library/LaunchAgents/com.neuroficha.mysql.plist`). Si se cae por un error, el
-sistema lo vuelve a levantar; si lo apagas a proposito con `mysql-detener.sh`, se queda
-apagado hasta que lo enciendas.
+En Windows no hacen falta: el instalador oficial deja MySQL como servicio que arranca
+solo con el equipo.
 
-Para desactivar el arranque automatico:
+En macOS se puede configurar que MySQL **arranque solo** al iniciar sesion, mediante un
+agente del sistema (`~/Library/LaunchAgents/com.neuroficha.mysql.plist`). Si se cae por
+un error, el sistema lo vuelve a levantar; si lo apagas a proposito con
+`mysql-detener.sh`, se queda apagado hasta que lo enciendas.
+
+Para desactivar ese arranque automatico:
 
 ```bash
 launchctl bootout gui/$(id -u)/com.neuroficha.mysql
